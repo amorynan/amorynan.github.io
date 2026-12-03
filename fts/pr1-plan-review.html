@@ -1,0 +1,2044 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Road 2 PR1 · 逻辑计划与物理计划对照</title>
+<style>html{color-scheme:light dark}body{max-width:1500px;margin:0 auto;padding:clamp(12px,2.5vw,40px);background:Canvas;color:CanvasText}button{cursor:pointer}</style></head><body>
+<section id="fts-pr1-plan" lang="zh-CN" aria-label="PR1 执行计划对照">
+  <style>
+    #fts-pr1-plan { color-scheme: light dark; --plan-ink: var(--foreground, light-dark(#192c34, #e3ebed)); --plan-dim: var(--muted-foreground, light-dark(#46616c, #b4c9cf)); --plan-line: var(--border, light-dark(#c2d0d3, #486069)); --plan-fill: var(--muted, light-dark(#f3f6f5, #18282d)); --plan-sel: var(--accent, light-dark(#def1ed, #1f4140)); --plan-sel-ink: var(--accent-foreground, light-dark(#174a44, #d2f7ee)); --plan-link: var(--blue, light-dark(#176174, #9ad9e7)); --plan-unit: var(--font-size-base, 15px); font: 400 var(--plan-unit)/1.48 "PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif; color: var(--plan-ink); width: 100%; container-type: inline-size; overflow-wrap: anywhere; }
+    #fts-pr1-plan *, #fts-pr1-plan *::before, #fts-pr1-plan *::after { box-sizing: border-box; }
+    #fts-pr1-plan h2, #fts-pr1-plan h3, #fts-pr1-plan h4, #fts-pr1-plan p, #fts-pr1-plan pre, #fts-pr1-plan dl, #fts-pr1-plan dd, #fts-pr1-plan ul { margin: 0; }
+    #fts-pr1-plan code, #fts-pr1-plan .p-mono { font-family: "SFMono-Regular",Consolas,Menlo,monospace; }
+    #fts-pr1-plan .p-title { font-weight: 500; font-size: 1.35em; letter-spacing: .02em; }
+    #fts-pr1-plan .p-sql { margin: .65em 0 .9em; padding: .5em .8em; border-inline-start: 2px solid var(--plan-line); white-space: pre-wrap; background: transparent; color: var(--plan-dim); font-size: .94em; }
+    #fts-pr1-plan .p-modes { display: flex; flex-wrap: wrap; gap: .4em; }
+    #fts-pr1-plan button { font: inherit; color: inherit; }
+    #fts-pr1-plan .p-mode { border: 1px solid var(--plan-line); background: transparent; padding: .3em .75em; border-radius: .45em; }
+    #fts-pr1-plan .p-mode[aria-pressed="true"] { color: var(--plan-sel-ink); background: var(--plan-sel); border-color: currentColor; font-weight: 500; }
+    #fts-pr1-plan .p-caption { margin: .58em 0 .95em; color: var(--plan-dim); }
+    #fts-pr1-plan .p-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; gap: 1em; }
+    #fts-pr1-plan .p-side, #fts-pr1-plan .p-details { min-width: 0; }
+    #fts-pr1-plan .p-column-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: .55em; padding-bottom: .35em; border-bottom: 1px solid var(--plan-line); font-weight: 500; font-size: 1.05em; }
+    #fts-pr1-plan .p-column-title code { font-size: .84em; color: var(--plan-dim); }
+    #fts-pr1-plan .p-tree { padding: .6em 0 0; }
+    #fts-pr1-plan .p-tree, #fts-pr1-plan .p-tree ul { list-style: none; }
+    #fts-pr1-plan .p-tree ul { padding-inline-start: .9em; }
+    #fts-pr1-plan .p-tree li { position: relative; }
+    #fts-pr1-plan .p-tree ul > li { border-inline-start: 1px solid var(--plan-line); padding-inline-start: .58em; }
+    #fts-pr1-plan .p-tree ul > li::before { content: ""; position: absolute; inset-inline-start: 0; top: 1.04em; width: .52em; border-top: 1px solid var(--plan-line); }
+    #fts-pr1-plan .p-tree ul > li:last-child { border-inline-start-color: transparent; }
+    #fts-pr1-plan .p-tree ul > li:last-child::after { content: ""; position: absolute; inset-inline-start: -1px; top: 0; height: 1.04em; border-inline-start: 1px solid var(--plan-line); }
+    #fts-pr1-plan .p-node { position: relative; display: block; width: 100%; margin: .14em 0; border: 1px solid transparent; background: transparent; padding: .28em .4em; text-align: start; border-radius: .38em; }
+    #fts-pr1-plan .p-node[aria-pressed="true"] { background: var(--plan-sel); color: var(--plan-sel-ink); border-color: currentColor; }
+    #fts-pr1-plan .p-node-name { font: 500 .94em/1.4 "SFMono-Regular",Consolas,Menlo,monospace; }
+    #fts-pr1-plan .p-node-param { display: block; font-size: .88em; color: var(--plan-dim); }
+    #fts-pr1-plan .p-node[aria-pressed="true"] .p-node-param { color: inherit; }
+    #fts-pr1-plan .p-details { margin-top: .9em; padding: .85em 1em; background: var(--plan-fill); border-radius: .55em; }
+    #fts-pr1-plan .p-details h4 { font: 500 1em/1.45 "SFMono-Regular",Consolas,Menlo,monospace; }
+    #fts-pr1-plan .p-detail-list { display: grid; gap: .55em; margin-top: .65em; }
+    #fts-pr1-plan .p-detail-list dt { color: var(--plan-dim); font-size: .86em; }
+    #fts-pr1-plan .p-detail-list dd { margin: .04em 0 0; }
+    #fts-pr1-plan .p-compare { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .91em; margin-top: .65em; }
+    #fts-pr1-plan .p-compare th, #fts-pr1-plan .p-compare td { text-align: start; vertical-align: top; padding: .32em .25em; border-bottom: 1px solid var(--plan-line); font-weight: 400; }
+    #fts-pr1-plan .p-compare th:first-child { width: 3.25em; }
+    #fts-pr1-plan .p-compare th { color: var(--plan-dim); }
+    #fts-pr1-plan .p-jumps { display:flex; flex-wrap:wrap; gap:.4em .8em; margin:.65em 0 0 } #fts-pr1-plan .p-jump { background:transparent; border:0; padding:.15em 0; color:var(--plan-link); text-align:start; text-decoration:underline; text-underline-offset:.18em }
+    #fts-pr1-plan .p-refs { display: flex; flex-wrap: wrap; gap: .25em .85em; }
+    #fts-pr1-plan .p-refs a { color: var(--plan-link); text-underline-offset: .18em; }
+    #fts-pr1-plan .p-inline-detail { margin: .3em 0 .55em; }
+    #fts-pr1-plan .p-dock:empty { display: none; }
+    #fts-pr1-plan .p-examples { display:grid; gap:.3em; margin-top:.7em; }
+    #fts-pr1-plan .p-examples summary { color:var(--plan-link); padding:.18em 0; font-weight:500; }
+    #fts-pr1-plan .p-examples summary:focus-visible { outline:2px solid var(--plan-link); }
+    #fts-pr1-plan .p-examples p { margin:.25em 0 .45em; }
+    #fts-pr1-plan .p-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #fts-pr1-plan .p-node[data-peer="true"] { border: 1px dashed var(--plan-link); }
+    #fts-pr1-plan .p-node[data-peer="true"] .p-node-name::after { content: " ↔"; color: var(--plan-link); }
+    #fts-pr1-plan .p-node:focus-visible, #fts-pr1-plan .p-mode:focus-visible { outline: 2px solid var(--plan-link); outline-offset: 2px; }
+    @container (max-width:1100px) { #fts-pr1-plan .p-tree ul { padding-inline-start: .42em; } }
+    @media (hover:hover) { #fts-pr1-plan .p-node:hover, #fts-pr1-plan .p-mode:hover { background: var(--plan-fill); } }
+    @container (min-width: 910px) {
+      #fts-pr1-plan .p-layout { grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(260px,.95fr); }
+      #fts-pr1-plan .p-dock { position: sticky; top: .7em; }
+      #fts-pr1-plan .p-dock .p-details { margin-top: 0; }
+    }
+    @container (max-width: 709px) {
+      #fts-pr1-plan .p-layout { grid-template-columns: minmax(0,1fr); }
+    }
+    @media (pointer:coarse) { #fts-pr1-plan .p-node, #fts-pr1-plan .p-mode { min-height: 44px; } }
+  </style>
+  <h2 class="p-title">PR1 执行计划对照</h2>
+  <pre class="p-sql"><code>SELECT sid FROM sx1
+WHERE QUERY('body:quartz OR body:cobalt')
+ORDER BY SCORE() DESC LIMIT 1;</code></pre>
+  <div class="p-modes" role="group" aria-label="计划与数据来源"></div>
+  <p class="p-caption"></p>
+  <div class="p-layout">
+    <section class="p-side" aria-label="PR1 之前"><h3 class="p-column-title">PR1 之前 <code>90e2bf40</code></h3><ul class="p-tree" data-tree="old"></ul></section>
+    <section class="p-side" aria-label="PR1 最终版本"><h3 class="p-column-title">PR1 最终版本 <code>bca960b3</code></h3><ul class="p-tree" data-tree="next"></ul></section>
+    <div class="p-dock"></div>
+  </div>
+  <p class="p-status" role="status" aria-live="polite"></p>
+  <script>
+  (() => {
+    const root = document.getElementById("fts-pr1-plan");
+    const data = {
+  "views": [
+    {
+      "id": "logical",
+      "label": "逻辑计划",
+      "caption": "rewrite_plan 自上往下收集列和排序要求，rewrite_filter 用它们改写全文条件。图中保留显式 Projection，进入规则时 TableScan 的投影为 [sid]，Sort(fetch=1) 已吸收 SQL 的 LIMIT。",
+      "initial": "fts",
+      "old": [
+        {
+          "id": "project",
+          "title": "Projection",
+          "params": "sid",
+          "children": [
+            {
+              "id": "order",
+              "title": "Sort",
+              "params": "SCORE() DESC · fetch=1",
+              "children": [
+                {
+                  "id": "fts",
+                  "title": "FtsMatchNode",
+                  "params": "Boolean · limit=1",
+                  "children": [
+                    {
+                      "id": "table",
+                      "title": "TableScan",
+                      "params": "sx1 · [body]"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "next": [
+        {
+          "id": "project",
+          "title": "Projection",
+          "params": "sid",
+          "children": [
+            {
+              "id": "order",
+              "title": "Sort",
+              "params": "SCORE() DESC · fetch=1",
+              "children": [
+                {
+                  "id": "fts",
+                  "title": "FtsMatchNode",
+                  "params": "Boolean · limit=None",
+                  "children": [
+                    {
+                      "id": "table",
+                      "title": "TableScan",
+                      "params": "sx1 · [sid, body]"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "details": {
+        "fts": {
+          "name": "FtsMatchNode",
+          "change": "两版都把 Filter(QUERY(...)) 换成 FtsMatchNode。旧构造函数接收已经拼好的子计划，调用方随后覆盖输出 schema。PR1 的 try_from_scan 接收按输出列投影的 TableScan，由节点自己保存输出 schema、补读搜索和过滤列、重建孩子。",
+          "why": "节点要同时表达“上层取哪些列”和“扫描要读哪些列”。从同一个 scan 推导两者后，本例上层得到 sid，Flat 子扫描同时读 sid、body。另一个独立改动是 rewrite_filter 对 Boolean 清空下推资格，让两个词都保留 sid=33 参与合分。",
+          "oldParams": "try_new(fts_params, input, output_score, output_projection, output_reject)?.with_output_schema(output_schema)；Boolean.limit=Some(1)",
+          "newParams": "try_from_scan(output_scan, residual_predicate, fts_params, output_score)；本例 output_scan 投影 [sid]，residual_predicate=None，Boolean.limit=None",
+          "oldOutput": "节点对上 [sid]，output_score=true。子扫描 [body]。",
+          "newOutput": "节点对上 [sid]，output_score=true。子扫描 [sid,body]。",
+          "refs": [
+            "logic-old-ctor",
+            "logic-old-caller",
+            "logic-new-caller",
+            "logic-node",
+            "logic-scan",
+            "logic-new-child",
+            "logic-new-limit"
+          ],
+          "examples": [
+            [
+              "带普通 WHERE 条件时传什么",
+              "WHERE MATCH('body','quartz') AND sid=2。若该等值条件仍在逻辑 Filter，提取 MATCH 后传入 Some(sid=2)。scan_input 将普通 Filter 接回子扫描上方。已推入 TableScan.filters 的条件继续随扫描传递。"
+            ],
+            [
+              "为什么签名少了两个投影参数",
+              "旧调用方分别传 input、output_projection、output_reject，还要另设 output_schema。新节点先从 output_scan 取出返回列和 schema，再算实际扫描列与追加列。output_reject 仍供旧后端使用。"
+            ]
+          ]
+        },
+        "project": {
+          "name": "Projection",
+          "change": "SELECT sid 的投影表达式一直是 sid。PR1 从表达式收集引用列，把 {sid} 沿逻辑树传给 rewrite_filter。它据此构造 FtsMatchNode 的输出投影。",
+          "why": "这份投影有两个读者。索引命中只带地址和分数，回表时才读 sid。Flat 在扫描正文时一起读 sid，命中后从同一批数据返回它。排序或分组额外用到的表列也要保留。",
+          "oldParams": "expr=[sid]，上下文未记录所需表列",
+          "newParams": "expr=[sid]，output_columns=Some({sid})",
+          "oldOutput": "SQL 返回 [sid]",
+          "newOutput": "SQL 返回 [sid]",
+          "refs": [
+            "logic-old-context",
+            "logic-new-context",
+            "logic-output",
+            "logic-unknown",
+            "logic-test-cols"
+          ],
+          "examples": [
+            [
+              "COUNT(*) 的空集合",
+              "SELECT COUNT(*) … WHERE MATCH('body','quartz') 只数命中行数。上层所需的表列是 Some({})。若无需读表列复核，索引每条命中计一行，无需回表。Flat 仍要读 body 才能判断命中。"
+            ],
+            [
+              "什么时候沿用原投影",
+              "例如 FTS Filter 直接处于 JOIN 的一个输入，当前规则没有推导 JOIN 分摊给该输入的列。output_columns=None 时复制 DataFusion 已有的 scan.projection。原来是 [sid,note] 就保留这两列，再为内部扫描补搜索列；原来是 None 则表示扫描全部表列。"
+            ],
+            [
+              "排序也消费列",
+              "SELECT note … ORDER BY SCORE() DESC, sid ASC 只向用户返回 note，但上方 Sort 还要 sid。FTS 输出必须保留 note 和 sid。"
+            ]
+          ]
+        },
+        "order": {
+          "name": "Sort",
+          "change": "本例两版都从 Sort.fetch 得到 1。PR1 在 Sort 分别处理两个问题：索引能否给出 SQL 要的顺序，以及要保留的候选数 K 来自哪里。",
+          "why": "索引有界收集器优先保留高分行。单独按 SCORE() DESC 排序时，这与 SQL 的顺序相符。SCORE() ASC 要最低分，额外的排序键还可能决定哪些同分行入选。本例的 Boolean 另由 rewrite_filter 检查，最终仍不会给它设置 limit。",
+          "oldParams": "SCORE() DESC，fetch=1，父层需要分数。分数降序列排第一即可允许截断。",
+          "newParams": "SCORE() DESC，fetch=1，父层需要分数。本例 can_push_score_limit=true。",
+          "oldOutput": "按分数降序取一行",
+          "newOutput": "按分数降序取一行",
+          "refs": [
+            "logic-old-context",
+            "logic-new-context",
+            "logic-top-collector",
+            "logic-test-limit"
+          ],
+          "examples": [
+            [
+              "判顺序 · 同分的两行",
+              "单个 MATCH，ORDER BY SCORE() DESC, sid ASC LIMIT 1。若 sid=3 和 9 同为最高分，SQL 应选 3。索引只按分数取一行，可能先留下 9，因此 PR1 把两行都交给 SQL 排序。"
+            ],
+            [
+              "取 K · Limit 和 Sort 是两个节点",
+              "单个 MATCH，ORDER BY SCORE() DESC LIMIT 2 OFFSET 3。若计划是 Limit(skip=3,fetch=2) → Sort(fetch=None)，先从 Limit 算出 K=5。旧版走到 Sort 时用 None 覆盖 5。PR1 在第一个 Sort 无 fetch 时保留 5，外层再跳过 3 行取 2 行。若 Sort 自带 fetch，直接取其值。"
+            ]
+          ]
+        },
+        "table": {
+          "name": "TableScan",
+          "change": "旧版从全文查询中取出 body，用它构造子扫描，sid 留给公共回表。PR1 的 scan_projection 从已有的 [sid] 起步，再补 query 引用的 body。若 scan.filters 或普通 Filter 引用了其他列，也把缺的列追加进去。",
+          "why": "Flat 对读到的 body 做全文匹配，用匹配掩码筛选输入批次，命中行的 sid 就在这一批中。FlatQueryExec 输出匹配行及分数，上方投影丢掉内部计算用的 body。索引分支绕过此扫描，仍需按命中地址取 sid。",
+          "oldParams": "sx1.projection=[body]",
+          "newParams": "sx1.projection=[sid,body]",
+          "oldOutput": "提供搜索正文，命中后再取 sid。",
+          "newOutput": "子扫描提供 sid、body。Flat 分支最终输出 sid、score()。",
+          "refs": [
+            "logic-old-scan",
+            "logic-old-caller",
+            "logic-scan",
+            "logic-new-child",
+            "logic-test-cols"
+          ],
+          "examples": [
+            [
+              "需要几列就读几列",
+              "SELECT sid 配合 MATCH('body','quartz') 只涉及 sid 和 body，表上的其他普通列无需读取。如果再加 note <> 'skip'，扫描还需要 note 来执行这个条件。"
+            ]
+          ]
+        }
+      },
+      "sql": "SELECT sid FROM sx1\nWHERE QUERY('body:quartz OR body:cobalt')\nORDER BY SCORE() DESC LIMIT 1;"
+    },
+    {
+      "id": "physical",
+      "label": "物理计划 · 单个 SST",
+      "caption": "本次查询只读一个 SST 数据文件，快照已记录该文件上 body 的有效倒排索引。自下向上读：两个词叶 → Boolean 合分 → 回表读 sid → SQL 排序。图中数字用 sid 标识行，批次合并节点已折叠，SQL 外层按等价计划展示。",
+      "initial": "single-boolean",
+      "old": [
+        {
+          "id": "single-projection",
+          "title": "ProjectionExec",
+          "params": "输出 sid",
+          "children": [
+            {
+              "id": "single-sort",
+              "title": "SortExec",
+              "params": "score() DESC · fetch=1",
+              "children": [
+                {
+                  "id": "single-lookup",
+                  "title": "IndexLookupExec",
+                  "params": "公共回表 · sid",
+                  "children": [
+                    {
+                      "id": "single-boolean",
+                      "title": "BooleanQueryExec",
+                      "params": "limit=Some(1) · 两个 SHOULD",
+                      "children": [
+                        {
+                          "id": "single-repartition",
+                          "title": "RepartitionExec",
+                          "params": "SHOULD · 1 个分区",
+                          "children": [
+                            {
+                              "id": "single-union",
+                              "title": "UnionExec",
+                              "params": "拼接两个词的命中",
+                              "children": [
+                                {
+                                  "id": "single-quartz",
+                                  "title": "MatchQueryExec · quartz",
+                                  "params": "limit=Some(1) · 31"
+                                },
+                                {
+                                  "id": "single-cobalt",
+                                  "title": "MatchQueryExec · cobalt",
+                                  "params": "limit=Some(1) · 32"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "single-empty",
+                          "title": "FtsEmptyExec",
+                          "params": "MUST NOT · 零行"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "next": [
+        {
+          "id": "single-projection",
+          "title": "ProjectionExec",
+          "params": "输出 sid",
+          "children": [
+            {
+              "id": "single-sort",
+              "title": "SortExec",
+              "params": "score() DESC · fetch=1",
+              "children": [
+                {
+                  "id": "single-lookup",
+                  "title": "IndexLookupExec",
+                  "params": "索引分支回表 · sid",
+                  "children": [
+                    {
+                      "id": "single-boolean",
+                      "title": "BooleanQueryExec",
+                      "params": "limit=None · 两个 SHOULD",
+                      "children": [
+                        {
+                          "id": "single-repartition",
+                          "title": "RepartitionExec",
+                          "params": "SHOULD · 1 个分区",
+                          "children": [
+                            {
+                              "id": "single-union",
+                              "title": "UnionExec",
+                              "params": "拼接两个词的命中",
+                              "children": [
+                                {
+                                  "id": "single-quartz",
+                                  "title": "MatchQueryExec · quartz",
+                                  "params": "limit=None · 31、33"
+                                },
+                                {
+                                  "id": "single-cobalt",
+                                  "title": "MatchQueryExec · cobalt",
+                                  "params": "limit=None · 32、33"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "single-empty",
+                          "title": "FtsEmptyExec",
+                          "params": "MUST NOT · 零行"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "details": {
+        "single-projection": {
+          "name": "ProjectionExec",
+          "change": "两版都投影 sid。",
+          "why": "SQL 用分数排序，仅向调用方返回 sid。",
+          "oldParams": "输出列 [sid]",
+          "newParams": "输出列 [sid]",
+          "oldOutput": "一行 sid，候选来自 31、32。",
+          "newOutput": "一行 sid=33。",
+          "refs": [
+            "ss_test"
+          ]
+        },
+        "single-sort": {
+          "name": "SortExec",
+          "change": "SQL 外层始终保留 SCORE() DESC 和 fetch=1。",
+          "why": "旧版送来的是已经截断的结果。PR1 保留完整候选，让外层能选中合分第一的 33。",
+          "oldParams": "按分数降序，fetch=1",
+          "newParams": "按分数降序，fetch=1",
+          "oldOutput": "候选只剩 31、32 中的一行。",
+          "newOutput": "33 的合计分最高，取 33。",
+          "refs": [
+            "ss_base_rw",
+            "ss_pr_rw",
+            "ss_sort",
+            "ss_test"
+          ]
+        },
+        "single-lookup": {
+          "name": "IndexLookupExec",
+          "change": "旧版在整棵查询之后统一回表。PR1 由索引分支根据输出列和复核列决定是否回表。本例两棵树都有这个算子。",
+          "why": "SQL 要读取 sid。索引命中提供文件 ID、行 ID 和分数，回表补出 sid。 若输出改为 COUNT(*) 且没有需要读表列复核的条件，索引命中可以直接计数。",
+          "oldParams": "公共回表，读取 sid，保留分数",
+          "newParams": "索引组回表，payload=[sid]，保留分数",
+          "oldOutput": "输出 sid 和 score()，仅含 Boolean 留下的一行。",
+          "newOutput": "输出 sid 和 score()，供外层从三个候选中取 1。",
+          "refs": [
+            "ss_old_lookup",
+            "ss_new_lookup",
+            "v2-has",
+            "v2-refresh",
+            "v2-range",
+            "v2-dispatch"
+          ],
+          "examples": [
+            [
+              "谁决定要不要回表",
+              "FullTextScanner::plan_indexed_branch 先按需建键过滤位图，再调用 plan_index_query 生成命中。它随后计算要读的列，有列才接 IndexLookupExec，需要复核时再接 FilterExec。本例回表读 sid。"
+            ],
+            [
+              "索引文件在哪里",
+              "SST 存表数据。这个 SST 上的 body 倒排索引是关联的索引文件，查询快照能找到它。刚刷盘而尚未建好索引的 SST 仍要走 Flat 从文件读正文。"
+            ]
+          ]
+        },
+        "single-boolean": {
+          "name": "BooleanQueryExec",
+          "change": "基线把收到的 1 传给纯 SHOULD 的两个叶子。PR1 前端不给 Boolean 写 limit，后端构造子查询时也显式清掉它。",
+          "why": "按行累加 SHOULD 分数。若两个词各留第 1 名，两个叶子都排第 2 的 33 就无法参与合并。 Boolean 用 DocumentKey 识别同一行，其中包含 file_id、row_id 和 entity_key。图中数字是 sid。",
+          "oldParams": "limit=Some(1)，两条 SHOULD，零条 MUST/MUST NOT",
+          "newParams": "limit=None，两条 SHOULD，零条 MUST/MUST NOT",
+          "oldOutput": "只见到 31、32，从中取一行。",
+          "newOutput": "见到 31、32、33。33 累加两个词的分数。",
+          "refs": [
+            "ss_base_bool",
+            "ss_pr_bool",
+            "ss_agg",
+            "ss_test",
+            "identity",
+            "v2-dispatch"
+          ],
+          "examples": [
+            [
+              "哪一个方法规划查询类型",
+              "fts.rs 的 plan_index_query 遇到 Match、Phrase 创建各自的词叶，遇到 Boolean 进入 plan_boolean_query，遇到 MultiMatch 创建按行取最高字段分的子树。这一步的输出仍有行地址和分数。"
+            ]
+          ]
+        },
+        "single-repartition": {
+          "name": "RepartitionExec",
+          "change": "两版都把两个 SHOULD 叶子的命中流送入一个物理分区。",
+          "why": "BooleanQueryExec 需要在同一个流中按行合并两个词。算子构造相同，输入行数随子句 limit 而变。",
+          "oldParams": "UnknownPartitioning(1)",
+          "newParams": "UnknownPartitioning(1)",
+          "oldOutput": "31、32 各一条。",
+          "newOutput": "31、32 各一条，33 有两条不同词的命中。",
+          "refs": [
+            "ss_base_bool",
+            "ss_pr_bool",
+            "ss_children"
+          ]
+        },
+        "single-union": {
+          "name": "UnionExec",
+          "change": "两版都将两个 SHOULD 叶子的命中流拼接。",
+          "why": "每条记录仍保留物理行身份和这个词对应的分数，交给上层 Boolean 合分。",
+          "oldParams": "输入：quartz、cobalt",
+          "newParams": "输入：quartz、cobalt",
+          "oldOutput": "2 条命中记录。",
+          "newOutput": "4 条命中记录，其中两条指向同一行 33。",
+          "refs": [
+            "ss_base_bool",
+            "ss_pr_bool",
+            "ss_hits"
+          ]
+        },
+        "single-quartz": {
+          "name": "MatchQueryExec · quartz",
+          "change": "旧版每个索引叶最多取 1 条。PR1 保留这个词在 SST 中的全部命中。",
+          "why": "单搜 quartz 时 31 第一、33 第二。OR 排名还取决于另一个词给同一行贡献的分数。",
+          "oldParams": "字段 body，词 quartz，limit=Some(1)",
+          "newParams": "字段 body，词 quartz，limit=None",
+          "oldOutput": "只留下 sid=31 对应的命中。命中记录含文件 ID、行 ID、分数和实体键。",
+          "newOutput": "保留 sid=31 与 33 对应的命中。命中记录含文件 ID、行 ID、分数和实体键。",
+          "refs": [
+            "ss_old_match",
+            "ss_base_execute",
+            "ss_pr_bool",
+            "ss_new_match",
+            "ss_test",
+            "v2-has",
+            "v2-refresh"
+          ]
+        },
+        "single-cobalt": {
+          "name": "MatchQueryExec · cobalt",
+          "change": "旧版每个索引叶最多取 1 条。PR1 保留这个词在 SST 中的全部命中。",
+          "why": "单搜 cobalt 时 32 第一、33 第二。OR 排名还取决于另一个词给同一行贡献的分数。",
+          "oldParams": "字段 body，词 cobalt，limit=Some(1)",
+          "newParams": "字段 body，词 cobalt，limit=None",
+          "oldOutput": "只留下 sid=32 对应的命中。命中记录含文件 ID、行 ID、分数和实体键。",
+          "newOutput": "保留 sid=32 与 33 对应的命中。命中记录含文件 ID、行 ID、分数和实体键。",
+          "refs": [
+            "ss_old_match",
+            "ss_base_execute",
+            "ss_pr_bool",
+            "ss_new_match",
+            "ss_test",
+            "v2-has",
+            "v2-refresh"
+          ]
+        },
+        "single-empty": {
+          "name": "FtsEmptyExec",
+          "change": "两个版本都给 Boolean 的 MUST NOT 输入接了一个 FtsEmptyExec。这个 OR 只有两个正向词，没有要排除的词。",
+          "why": "Boolean 先从 MUST NOT 输入建立排除集合。这里读到零行，集合为空，所以任何正向命中都不会因此被排除。SQL 仍可返回 33。",
+          "oldParams": "排除子句数=0",
+          "newParams": "排除子句数=0",
+          "oldOutput": "零行。",
+          "newOutput": "零行。",
+          "refs": [
+            "ss_empty",
+            "v2-empty",
+            "v2-exclude"
+          ]
+        }
+      },
+      "sql": "SELECT sid FROM sx1\nWHERE QUERY('body:quartz OR body:cobalt')\nORDER BY SCORE() DESC LIMIT 1;"
+    },
+    {
+      "id": "mixed",
+      "label": "物理计划 · 混合来源",
+      "caption": "同一条 SQL，增加一段时间与 SST 错开的内存数据。假设其中没有命中行，以便对照同一个第一名。点 ScanExec 看重叠版本如何处理，点来源 UnionExec 看内存也命中时的结果。图按源码推导，折叠批次合并、重分布和空的排除输入。",
+      "initial": "mxscan",
+      "old": [
+        {
+          "id": "mxprojection",
+          "title": "ProjectionExec",
+          "params": "输出 sid",
+          "children": [
+            {
+              "id": "mxsort",
+              "title": "SortExec",
+              "params": "score() DESC · fetch=1",
+              "children": [
+                {
+                  "id": "mxlookup",
+                  "title": "IndexLookupExec",
+                  "params": "公共回表 · sid",
+                  "children": [
+                    {
+                      "id": "mxboolean",
+                      "title": "BooleanQueryExec",
+                      "params": "跨来源 · limit=1",
+                      "children": [
+                        {
+                          "id": "mxclauses",
+                          "title": "UnionExec",
+                          "params": "合并两个 should",
+                          "children": [
+                            {
+                              "id": "mxcutquartz",
+                              "title": "SortExec",
+                              "params": "quartz · fetch=1",
+                              "children": [
+                                {
+                                  "id": "mxunionquartz",
+                                  "title": "UnionExec",
+                                  "params": "quartz · SST + 内存",
+                                  "children": [
+                                    {
+                                      "id": "mxindexquartz",
+                                      "title": "MatchQueryExec",
+                                      "params": "quartz · limit=1"
+                                    },
+                                    {
+                                      "id": "mxflatquartz",
+                                      "title": "FlatMatchQueryExec",
+                                      "params": "quartz · 内存",
+                                      "children": [
+                                        {
+                                          "id": "mxscan",
+                                          "title": "ScanExec",
+                                          "params": "内存 · body + 寻址列"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "id": "mxcutcobalt",
+                              "title": "SortExec",
+                              "params": "cobalt · fetch=1",
+                              "children": [
+                                {
+                                  "id": "mxunioncobalt",
+                                  "title": "UnionExec",
+                                  "params": "cobalt · SST + 内存",
+                                  "children": [
+                                    {
+                                      "id": "mxindexcobalt",
+                                      "title": "MatchQueryExec",
+                                      "params": "cobalt · limit=1"
+                                    },
+                                    {
+                                      "id": "mxflatcobalt",
+                                      "title": "FlatMatchQueryExec",
+                                      "params": "cobalt · 内存",
+                                      "children": [
+                                        {
+                                          "id": "mxscan",
+                                          "title": "ScanExec",
+                                          "params": "内存 · body + 寻址列"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "next": [
+        {
+          "id": "mxprojection",
+          "title": "ProjectionExec",
+          "params": "输出 sid",
+          "children": [
+            {
+              "id": "mxsort",
+              "title": "SortExec",
+              "params": "score() DESC · fetch=1",
+              "children": [
+                {
+                  "id": "mxsourceunion",
+                  "title": "UnionExec",
+                  "params": "按来源合并完整命中",
+                  "children": [
+                    {
+                      "id": "mxlookup",
+                      "title": "IndexLookupExec",
+                      "params": "仅索引组回表 · sid",
+                      "children": [
+                        {
+                          "id": "mxboolean",
+                          "title": "BooleanQueryExec",
+                          "params": "索引组 · limit=None",
+                          "children": [
+                            {
+                              "id": "mxclauses",
+                              "title": "UnionExec",
+                              "params": "合并两个 should",
+                              "children": [
+                                {
+                                  "id": "mxindexquartz",
+                                  "title": "MatchQueryExec",
+                                  "params": "quartz · limit=None"
+                                },
+                                {
+                                  "id": "mxindexcobalt",
+                                  "title": "MatchQueryExec",
+                                  "params": "cobalt · limit=None"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "mxflatproject",
+                      "title": "ProjectionExec",
+                      "params": "sid、score()",
+                      "children": [
+                        {
+                          "id": "mxflatroot",
+                          "title": "FlatQueryExec",
+                          "params": "整棵 OR · 直接读 sid",
+                          "children": [
+                            {
+                              "id": "mxscan",
+                              "title": "ScanExec",
+                              "params": "内存 · sid、body"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "details": {
+        "mxprojection": {
+          "name": "ProjectionExec · SQL 输出",
+          "change": "两个版本最终都投影 sid。PR1 还在 Flat 子扫描中保留 sid。",
+          "why": "外层只消费 sid。Flat 可以直接交出扫描批次里的值。",
+          "oldParams": "表列 sid",
+          "newParams": "表列 sid",
+          "oldOutput": "每条结果一列 sid",
+          "newOutput": "每条结果一列 sid",
+          "refs": [
+            "mx_newoutput",
+            "mx_newproject"
+          ]
+        },
+        "mxsort": {
+          "name": "SortExec · 整条 SQL 的第一行",
+          "change": "外层排序保留 fetch=1。PR1 将所有来源的候选送到这里排序。",
+          "why": "同一个 sid 可以同时命中两个子句，要等分数相加后才能比较。",
+          "oldParams": "score() DESC，fetch=1",
+          "newParams": "score() DESC，fetch=1",
+          "oldOutput": "从旧子树尚存的候选取一行",
+          "newOutput": "从按来源合并的完整候选取一行",
+          "refs": [
+            "mx_oldlimit",
+            "mx_rewrite",
+            "mx_sum"
+          ]
+        },
+        "mxlookup": {
+          "name": "IndexLookupExec · 回表范围",
+          "change": "公共回表从 Boolean 之上移到已发布索引分支，Flat 命中直接返回 sid。",
+          "why": "索引叶给出行地址。Flat 已经扫描了表列，按地址再取一次 sid 属于重复读取。 若输出改为 COUNT(*) 且没有需要读表列复核的条件，索引命中可以直接计数。",
+          "oldParams": "读取 sid。文件表与内存来源均可寻址",
+          "newParams": "只对索引分支读取 sid，本例没有普通条件要复核",
+          "oldOutput": "sid、score()",
+          "newOutput": "索引分支的 sid、score()",
+          "refs": [
+            "mx_oldlookup",
+            "mx_newlookup"
+          ]
+        },
+        "mxboolean": {
+          "name": "BooleanQueryExec · 子句合分",
+          "change": "旧 Boolean 接收来自两个来源的逐词 Top-1。PR1 在索引组内合并未截断的词项。Flat 在自己的算子里按行合分。",
+          "why": "这样可在同一条可见记录上解释两个 should，避免不同来源分别截断候选。 Boolean 用 DocumentKey 识别同一行，其中包含 file_id、row_id 和 entity_key。图中数字是 sid。",
+          "oldParams": "两个 should。limit=Some(1)",
+          "newParams": "仅索引组，两个 should。limit=None",
+          "oldOutput": "跨来源合并后至多一个行地址及分数",
+          "newOutput": "索引组中每个命中行的地址和合计分数",
+          "refs": [
+            "mx_oldlimit",
+            "mx_newbool",
+            "mx_sum",
+            "identity"
+          ]
+        },
+        "mxclauses": {
+          "name": "UnionExec · 合并两个 should 命中流",
+          "change": "旧输入为各词跨来源取前一行后的流。新输入为两个索引词的完整命中流。",
+          "why": "Boolean 可以收到同一行的两次命中并相加。",
+          "oldParams": "输入：quartz 与 cobalt 的跨来源 Top-1",
+          "newParams": "输入：索引中 quartz 与 cobalt 的全部命中",
+          "oldOutput": "逐词候选的行地址、分数",
+          "newOutput": "索引命中行地址、分数。同一行可在两条流中出现",
+          "refs": [
+            "mx_oldlimit",
+            "mx_newbool"
+          ]
+        },
+        "mxcutquartz": {
+          "name": "SortExec · quartz 的来源合并",
+          "change": "基线在这个词的 SST 命中和内存命中汇合后，再取一行。PR1 不再创建逐词跨来源的 Top-1。",
+          "why": "某行可以在每个词上都排第二，合分后却排第一。",
+          "oldParams": "quartz，score() DESC，fetch=1",
+          "newParams": "移除此逐词 Top-1",
+          "oldOutput": "该词最多一条行地址、分数",
+          "newOutput": "由索引与 Flat 两个分支各自计算整棵查询",
+          "refs": [
+            "mx_oldbranch",
+            "mx_newplan"
+          ]
+        },
+        "mxunionquartz": {
+          "name": "UnionExec · quartz 的跨来源合并",
+          "change": "基线在每个词内部合并该词两种来源的候选。PR1 把范围分流移到完整查询，索引与 Flat 各自生成最终命中。",
+          "why": "各个词对同一份内存数据的匹配可一起完成。",
+          "oldParams": "quartz 的索引地址 + Flat 地址",
+          "newParams": "每词的跨来源 Union 已移除",
+          "oldOutput": "本词的行地址、分数",
+          "newOutput": "不同来源改在分区分支的 Union 汇合",
+          "refs": [
+            "mx_oldbranch",
+            "mx_newsplit"
+          ]
+        },
+        "mxindexquartz": {
+          "name": "MatchQueryExec · quartz",
+          "change": "同一 SST、同一搜索词，PR1 清空索引叶 limit。",
+          "why": "词项先取一行会丢掉稍后靠两个词合分排第一的行。",
+          "oldParams": "quartz，limit=Some(1)",
+          "newParams": "quartz，limit=None",
+          "oldOutput": "该词分数最高的一个索引命中",
+          "newOutput": "该词的全部索引命中及分数",
+          "refs": [
+            "mx_oldterm",
+            "mx_oldlimit",
+            "mx_newbool",
+            "mx_newterms"
+          ]
+        },
+        "mxflatquartz": {
+          "name": "FlatMatchQueryExec · quartz",
+          "change": "基线为每个词各建一个 FlatMatchQueryExec：分别执行同一内存范围的扫描，将 Flat 命中转换成地址。PR1 用一个 FlatQueryExec 计算整棵 OR。",
+          "why": "扫描批次中已有 sid。保留命中行就可直接返回它。",
+          "oldParams": "内存来源。搜索 body:quartz。扫描正文和寻址所需辅助列",
+          "newParams": "此单词 Flat 节点已并入整个 Boolean 的 FlatQueryExec",
+          "oldOutput": "该词命中的行地址、分数和寻址辅助信息",
+          "newOutput": "整条查询的命中行、已读列和分数",
+          "refs": [
+            "mx_oldflat",
+            "mx_newflat"
+          ]
+        },
+        "mxcutcobalt": {
+          "name": "SortExec · cobalt 的来源合并",
+          "change": "基线在这个词的 SST 命中和内存命中汇合后，再取一行。PR1 不再创建逐词跨来源的 Top-1。",
+          "why": "某行可以在每个词上都排第二，合分后却排第一。",
+          "oldParams": "cobalt，score() DESC，fetch=1",
+          "newParams": "移除此逐词 Top-1",
+          "oldOutput": "该词最多一条行地址、分数",
+          "newOutput": "由索引与 Flat 两个分支各自计算整棵查询",
+          "refs": [
+            "mx_oldbranch",
+            "mx_newplan"
+          ]
+        },
+        "mxunioncobalt": {
+          "name": "UnionExec · cobalt 的跨来源合并",
+          "change": "基线在每个词内部合并该词两种来源的候选。PR1 把范围分流移到完整查询，索引与 Flat 各自生成最终命中。",
+          "why": "各个词对同一份内存数据的匹配可一起完成。",
+          "oldParams": "cobalt 的索引地址 + Flat 地址",
+          "newParams": "每词的跨来源 Union 已移除",
+          "oldOutput": "本词的行地址、分数",
+          "newOutput": "不同来源改在分区分支的 Union 汇合",
+          "refs": [
+            "mx_oldbranch",
+            "mx_newsplit"
+          ]
+        },
+        "mxindexcobalt": {
+          "name": "MatchQueryExec · cobalt",
+          "change": "同一 SST、同一搜索词，PR1 清空索引叶 limit。",
+          "why": "词项先取一行会丢掉稍后靠两个词合分排第一的行。",
+          "oldParams": "cobalt，limit=Some(1)",
+          "newParams": "cobalt，limit=None",
+          "oldOutput": "该词分数最高的一个索引命中",
+          "newOutput": "该词的全部索引命中及分数",
+          "refs": [
+            "mx_oldterm",
+            "mx_oldlimit",
+            "mx_newbool",
+            "mx_newterms"
+          ]
+        },
+        "mxflatcobalt": {
+          "name": "FlatMatchQueryExec · cobalt",
+          "change": "基线为每个词各建一个 FlatMatchQueryExec：分别执行同一内存范围的扫描，将 Flat 命中转换成地址。PR1 用一个 FlatQueryExec 计算整棵 OR。",
+          "why": "扫描批次中已有 sid。保留命中行就可直接返回它。",
+          "oldParams": "内存来源。搜索 body:cobalt。扫描正文和寻址所需辅助列",
+          "newParams": "此单词 Flat 节点已并入整个 Boolean 的 FlatQueryExec",
+          "oldOutput": "该词命中的行地址、分数和寻址辅助信息",
+          "newOutput": "整条查询的命中行、已读列和分数",
+          "refs": [
+            "mx_oldflat",
+            "mx_newflat"
+          ]
+        },
+        "mxsourceunion": {
+          "name": "UnionExec · 索引与 Flat 两条路径",
+          "change": "基线先在每个词内合并索引和 Flat，再合并词。PR1 先按范围分成索引分支、Flat 分支，各自执行完整查询，最后的 UnionExec 拼接两路最终结果。",
+          "why": "索引命中可按文件和行地址回读 sid，Flat 命中已经带有 sid。两路统一输出 [sid, score()] 后，就能交给同一个 SQL 排序。",
+          "oldParams": "每个词的 Union 接受来自 SST 与内存的命中地址。",
+          "newParams": "本图有一个索引完整的单文件范围，以及一个独立的内存范围。假设内存行的正文都不含这两个词。",
+          "oldOutput": "每个词的命中仍要经过 Boolean 合分和公共回表。",
+          "newOutput": "两分支投影完全相同。本图内存分支贡献 0 行，外层 Sort 仍从索引候选选出 33。",
+          "refs": [
+            "mx_oldbranch",
+            "phys_planner",
+            "mx_newsplit",
+            "mx_scan_sources",
+            "mx_newplan",
+            "fv_origtest",
+            "fv_hits"
+          ],
+          "examples": [
+            [
+              "索引已发布的 SST",
+              "表已将数据刷成 SST，而且本次分区快照已记录这个 SST 上查询需要的索引文件。仅在表上声明索引，还不能从某个 SST 的索引查询。"
+            ],
+            [
+              "内存也命中时",
+              "内存分支照常将匹配行的 sid、score() 交给 Union。外层 ORDER BY / LIMIT 根据所有候选选第一，名次取决于分数。回归测试中另一个查询 aircraft 从已建索引 SST、待建索引 SST 和内存分别取得 sid 1、11、21。"
+            ],
+            [
+              "还会有哪些 Flat 输入",
+              "单独的 SST 尚缺查询所需索引文件时，从磁盘读它的列。时间重叠组成的多源范围整体进 Flat。如果查询本身有列没有声明倒排索引，本分区所有范围都走 Flat，此时单分支就够了。"
+            ]
+          ]
+        },
+        "mxflatroot": {
+          "name": "FlatQueryExec · 整棵 OR",
+          "change": "旧 FlatMatchQueryExec 和 FlatPhraseQueryExec 分别过滤各自的命中。PR1 新增 FlatQueryExec，一个算子对扫描输出的一批行完成整棵查询。",
+          "why": "要给同一行的两个 should 词相加，每个词的第 i 个分数都必须对应原批次第 i 行。FlatLeafScorer 为未命中行保留 0，FlatQueryEvaluator 合并后才用 score > 0 筛一次。",
+          "oldParams": "每个词有自己的输入批次流和打分器。本例走公共回表，所以旧 Flat 算子随后将命中转换成可回表的行地址。",
+          "newParams": "两个词共享同一输入批次。每个 Match/Phrase 叶各持有自己的分词器、查询词和跨批次累计的 BM25 统计。",
+          "oldOutput": "每个叶子仅输出自己的命中。旧 OR 此处收到的是待合并的行地址和分数。",
+          "newOutput": "包含命中行投影值和分数的 RecordBatch。本例列为 [sid, body, score()]，上层 Projection 再取 [sid, score()]。",
+          "refs": [
+            "fv_oldscore",
+            "mx_oldflat",
+            "fv_exec",
+            "fv_leaf",
+            "fv_eval",
+            "mx_newflat"
+          ],
+          "examples": [
+            [
+              "三个输入行",
+              "假设 sid 7、8、9 的正文分别为 quartz、water、quartz cobalt。quartz 分数向量是 [q₇, 0, q₉]，cobalt 是 [0, 0, c₉]。OR 合并后为 [q₇, 0, q₉+c₉]，输出 sid 7 和 9 的列值及分数。"
+            ],
+            [
+              "批内位置与行地址",
+              "这里的 i 只用于在同一 RecordBatch 中对齐各个词的分数。FlatQueryExec 输出筛后的原列值，接下来不需要拿 i 或行 ID 重新读表。"
+            ]
+          ]
+        },
+        "mxflatproject": {
+          "name": "ProjectionExec · 对齐 Flat 输出列",
+          "change": "PR1 给 Flat 命中批次添加投影，按索引分支的列顺序输出。",
+          "why": "body 只供匹配，排序还需 score()，SQL 最终输出 sid。",
+          "oldParams": "无此 Flat 分支尾部投影。单词 Flat 命中被转为地址",
+          "newParams": "输入 sid、body、score()。投影 sid、score()",
+          "oldOutput": "单词命中的行地址和分数",
+          "newOutput": "sid、score()，可直接与索引分支 Union",
+          "refs": [
+            "mx_newoutput",
+            "mx_newproject"
+          ]
+        },
+        "mxscan": {
+          "name": "ScanExec · Flat 范围的可见行",
+          "change": "旧版的两个词各建一次扫描。PR1 在规划时对整棵查询调用 FtsRanges::split，ScanExec::filter_ranges 按原来的分区和范围顺序，留下需要走 Flat 的范围。执行时只扫描一次。",
+          "why": "同一行的不同版本可能分布在时间重叠的 SST 和内存中。把包含多个来源的范围完整交给扫描，override 模式才能先确定该主键的可见版本，再对它的全文列求值。",
+          "oldParams": "每个词单独选择范围，读 body 及旧公共回表需要的定位列。",
+          "newParams": "一个 ScanExec 读取 Flat 范围，本例投影 [sid, body]。filter_ranges 只选择范围，到执行阶段才打开数据源。",
+          "oldOutput": "两条批次流各交给一个词的 Flat 算子。",
+          "newOutput": "一条 RecordBatch 流，含可见行的 sid、body，供整个 OR 共用。",
+          "refs": [
+            "mx_scan_oldranges",
+            "mx_scan_keep",
+            "fv_execute",
+            "mx_scan_merge",
+            "fv_merge",
+            "fv_file",
+            "fv_mem",
+            "fv_override"
+          ],
+          "examples": [
+            [
+              "谁执行合并",
+              "执行时 ScanExec::execute 拉取 Range::to_stream 的结果。单个 MemSource 从内存读，单个 FileSource 从 Parquet 读。多来源时 MergeReader 在该扫描执行期间逐批合并。"
+            ],
+            [
+              "时间重叠时",
+              "回归测试中同一主键的 SST 旧值是 (cargo aircraft, landed)，内存新值是 (sea vessel, docked)。override 模式保留新值，body:vessel AND note:landed 命中 0 行。仅时间范围重叠的两条不同主键仍是两行。"
+            ]
+          ]
+        }
+      },
+      "peers": {
+        "mxsourceunion": [
+          "mxunionquartz",
+          "mxunioncobalt"
+        ],
+        "mxflatroot": [
+          "mxflatquartz",
+          "mxflatcobalt"
+        ]
+      },
+      "sql": "SELECT sid FROM sx1\nWHERE QUERY('body:quartz OR body:cobalt')\nORDER BY SCORE() DESC LIMIT 1;"
+    },
+    {
+      "id": "where",
+      "label": "物理计划 · 其他 WHERE 条件",
+      "initial": "whpost",
+      "caption": "沿用不重叠的 SST 与内存范围，追加 AND sid=33 AND note='sample'。假设原物理孩子有这两项过滤，基线 all_filters 也包含它们，原扫描投影保留 sid、note。树由源码推导，省略批次合并、重分布、空排除输入和位图下方的 Parquet 扫描。",
+      "old": [
+        {
+          "id": "whouter",
+          "title": "ProjectionExec",
+          "params": "SQL 只返回 sid",
+          "children": [
+            {
+              "id": "whsort",
+              "title": "SortExec",
+              "params": "SQL · score() DESC · fetch=1",
+              "children": [
+                {
+                  "id": "whinternal",
+                  "title": "SortExec",
+                  "params": "扫描器内部 · fetch=1",
+                  "children": [
+                    {
+                      "id": "whpost",
+                      "title": "FilterExec",
+                      "params": "note = 'sample' · 两个来源",
+                      "children": [
+                        {
+                          "id": "whlookup",
+                          "title": "IndexLookupExec",
+                          "params": "公共回表 · sid、note",
+                          "children": [
+                            {
+                              "id": "whboolean",
+                              "title": "BooleanQueryExec",
+                              "params": "跨来源按行合分",
+                              "children": [
+                                {
+                                  "id": "whterms",
+                                  "title": "UnionExec",
+                                  "params": "两个 SHOULD",
+                                  "children": [
+                                    {
+                                      "id": "whsources",
+                                      "title": "UnionExec",
+                                      "params": "quartz · 两个来源",
+                                      "children": [
+                                        {
+                                          "id": "whindex",
+                                          "title": "MatchQueryExec",
+                                          "params": "quartz · 挂接 sid 位图",
+                                          "children": [
+                                            {
+                                              "id": "whpre",
+                                              "title": "FilterExec",
+                                              "params": "sid = 33 · 位图输入"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "id": "whflat",
+                                          "title": "FlatMatchQueryExec",
+                                          "params": "quartz",
+                                          "children": [
+                                            {
+                                              "id": "whscan",
+                                              "title": "ScanExec",
+                                              "params": "内存范围"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "whsources",
+                                      "title": "UnionExec",
+                                      "params": "cobalt · 两个来源",
+                                      "children": [
+                                        {
+                                          "id": "whindex",
+                                          "title": "MatchQueryExec",
+                                          "params": "cobalt · 挂接 sid 位图",
+                                          "children": [
+                                            {
+                                              "id": "whpre",
+                                              "title": "FilterExec",
+                                              "params": "sid = 33 · 位图输入"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "id": "whflat",
+                                          "title": "FlatMatchQueryExec",
+                                          "params": "cobalt",
+                                          "children": [
+                                            {
+                                              "id": "whscan",
+                                              "title": "ScanExec",
+                                              "params": "内存范围"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "next": [
+        {
+          "id": "whouter",
+          "title": "ProjectionExec",
+          "params": "SQL 只返回 sid",
+          "children": [
+            {
+              "id": "whsort",
+              "title": "SortExec",
+              "params": "SQL · score() DESC · fetch=1",
+              "children": [
+                {
+                  "id": "whsources",
+                  "title": "UnionExec",
+                  "params": "两条已过滤的分支",
+                  "children": [
+                    {
+                      "id": "whpost",
+                      "title": "FilterExec",
+                      "params": "note = 'sample' · 索引组",
+                      "children": [
+                        {
+                          "id": "whlookup",
+                          "title": "IndexLookupExec",
+                          "params": "索引组回表 · sid、note",
+                          "children": [
+                            {
+                              "id": "whboolean",
+                              "title": "BooleanQueryExec",
+                              "params": "仅索引组按行合分",
+                              "children": [
+                                {
+                                  "id": "whterms",
+                                  "title": "UnionExec",
+                                  "params": "两个 SHOULD",
+                                  "children": [
+                                    {
+                                      "id": "whindex",
+                                      "title": "MatchQueryExec",
+                                      "params": "quartz · 挂接 sid 位图",
+                                      "children": [
+                                        {
+                                          "id": "whpre",
+                                          "title": "FilterExec",
+                                          "params": "sid = 33 · 位图输入"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "whindex",
+                                      "title": "MatchQueryExec",
+                                      "params": "cobalt · 挂接 sid 位图",
+                                      "children": [
+                                        {
+                                          "id": "whpre",
+                                          "title": "FilterExec",
+                                          "params": "sid = 33 · 位图输入"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "whproject",
+                      "title": "ProjectionExec",
+                      "params": "sid、note、score()",
+                      "children": [
+                        {
+                          "id": "whflat",
+                          "title": "FlatQueryExec",
+                          "params": "整棵 OR",
+                          "children": [
+                            {
+                              "id": "whflatfilter",
+                              "title": "FilterExec",
+                              "params": "sid = 33 AND note = 'sample'",
+                              "children": [
+                                {
+                                  "id": "whscan",
+                                  "title": "ScanExec",
+                                  "params": "内存范围 · sid、note、body"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "details": {
+        "whouter": {
+          "name": "ProjectionExec · SQL 输出",
+          "change": "两版由最外层 SELECT 交出 sid。这个 WHERE 变体在中间步骤还要读 note。",
+          "why": "SQL 的 SELECT 只返回 sid。note 用来判断这一行能否保留，score() 用来挑选第一行。",
+          "oldParams": "SELECT sid",
+          "newParams": "SELECT sid",
+          "oldOutput": "剩下的首行只返回 sid",
+          "newOutput": "剩下的首行只返回 sid",
+          "refs": [
+            "wh_oldout",
+            "wh_out",
+            "wh_testdata"
+          ]
+        },
+        "whsort": {
+          "name": "SortExec · SQL 的 LIMIT 1",
+          "change": "两版的 SQL 排序都保留 fetch=1。基线在公共过滤后另有一次内部 Top-1，PR1 的 Boolean 已无内部 limit。",
+          "why": "只有同时满足 sid、note 和全文条件的行才有资格参加最终排名。",
+          "oldParams": "score() DESC，fetch=1",
+          "newParams": "score() DESC，fetch=1",
+          "oldOutput": "至多一条合格结果",
+          "newOutput": "至多一条合格结果",
+          "refs": [
+            "wh_oldpost",
+            "wh_limsort"
+          ]
+        },
+        "whinternal": {
+          "name": "SortExec · 旧扫描器内部的截断",
+          "change": "本例基线先发现 note 需在回表后复核，清掉词叶上的 limit，公共 Filter 执行后再按原内部 limit=1 取一条。",
+          "why": "这是另一个变体。含有已识别的回表后条件时，旧版已经会避免纯 OR 例子里的逐词提前截断。",
+          "oldParams": "原 FTS limit=1",
+          "newParams": "Boolean 的 FTS limit=None",
+          "oldOutput": "至少通过普通过滤的候选中至多一行",
+          "newOutput": "由 SQL 外层排序截断",
+          "refs": [
+            "wh_oldlim",
+            "wh_oldpost",
+            "wh_limsort"
+          ]
+        },
+        "whpost": {
+          "name": "FilterExec · 用命中行的 note 复核",
+          "change": "基线将 note 的检查放在公共回表上。PR1 把这项检查移入索引分支，在 IndexLookupExec 之上用回表输出的 schema 绑定表达式。",
+          "why": "索引和 sid 位图只证明全文与实体键条件成立。要判断 note，必须读到实际表值。Flat 分支另用自己的扫描过滤器。",
+          "oldParams": "note = 'sample'，索引与 Flat 共用",
+          "newParams": "note = 'sample'，仅索引命中",
+          "oldOutput": "两个来源中通过 note 条件的行",
+          "newOutput": "索引组中通过 note 条件的行",
+          "refs": [
+            "wh_oldsplit",
+            "wh_oldpost",
+            "wh_newsplit",
+            "wh_newfilter",
+            "wh_assert"
+          ]
+        },
+        "whlookup": {
+          "name": "IndexLookupExec · 取出 sid、note",
+          "change": "基线用共同的地址流向 SST 和内存回表。PR1 只对索引组内已完成 OR 的地址回表。",
+          "why": "sid 要交给 SELECT，note 要交给上一层 FilterExec。精确判断 sid 的位图只提供允许的行号；输出 sid 时还需要列值。",
+          "oldParams": "公共回表，sid、note",
+          "newParams": "索引组回表，sid、note",
+          "oldOutput": "两种来源的命中行带 sid、note、score()",
+          "newOutput": "索引命中行带 sid、note、score()",
+          "refs": [
+            "wh_oldpayload",
+            "wh_payload",
+            "wh_out"
+          ]
+        },
+        "whboolean": {
+          "name": "BooleanQueryExec · 整个 OR",
+          "change": "基线按词先合并两个来源再做 Boolean。PR1 的 Boolean 仅接收索引词叶，Flat 在自己的批次上计算整个 OR。",
+          "why": "两种执行方式都需要按同一行合并两个词的分数。这个带 note 条件的例子中两版的词叶都无 limit。",
+          "oldParams": "should=[quartz,cobalt]，limit=None",
+          "newParams": "should=[quartz,cobalt]，limit=None",
+          "oldOutput": "两个来源命中行的地址和分数",
+          "newOutput": "SST 命中行的地址和分数",
+          "refs": [
+            "wh_oldbool",
+            "wh_oldlim",
+            "wh_newbool"
+          ]
+        },
+        "whterms": {
+          "name": "UnionExec · 两个词项的输入",
+          "change": "旧版将两条逐词跨来源的流拼接后交给 Boolean。PR1 在索引组内拼接两个词叶。",
+          "why": "Union 拼接记录，具体的按行合分在父节点 BooleanQueryExec。",
+          "oldParams": "两个词各自已合并 SST 与内存",
+          "newParams": "两个词都已经与 sid 位图相交",
+          "oldOutput": "两个词的记录流",
+          "newOutput": "两个索引词的记录流",
+          "refs": [
+            "wh_oldbool",
+            "wh_newbool"
+          ]
+        },
+        "whsources": {
+          "name": "UnionExec · 合并索引与 Flat",
+          "change": "基线每个词分别合并 SST 地址与内存地址。PR1 在两个分支完成全文匹配和普通条件后合并表列。",
+          "why": "Flat 的普通过滤移到打分前，索引侧专门复核 note，两条分支都能交出符合本例 WHERE 的结果。",
+          "oldParams": "每个词各有一个 Union，输入为地址与分数",
+          "newParams": "两个分支的输出 schema 对齐后 Union",
+          "oldOutput": "每个词的地址、分数",
+          "newOutput": "本例中间列 sid、note 和 score()，上层 SELECT 最终只交出 sid",
+          "refs": [
+            "wh_oldboth",
+            "wh_newboth",
+            "wh_out"
+          ]
+        },
+        "whindex": {
+          "name": "MatchQueryExec · 索引词叶",
+          "change": "两个版本分别为 quartz、cobalt 建索引词叶，每个词叶在允许的行中查找其命中。",
+          "why": "sid=33 只允许实体键为 33 的文件行参与匹配。note 的值不会由索引词叶给出。",
+          "oldParams": "每个词有一个 MatchQueryExec，挂接 sid 的精确位图输入",
+          "newParams": "每个词有一个 MatchQueryExec，挂接本文件组的精确位图输入",
+          "oldOutput": "当前词在 sid=33 的行中的命中地址与分数",
+          "newOutput": "当前词在 sid=33 的行中的命中地址与分数",
+          "refs": [
+            "wh_leafold",
+            "wh_leafnew",
+            "wh_newpre"
+          ]
+        },
+        "whpre": {
+          "name": "FilterExec · 为索引词叶生成 sid 位图输入",
+          "change": "基线已经支持键等值的行号预过滤。PR1 用 IndexedFilterPlan 逐个处理普通合取项，再为各索引文件组构建这项输入。",
+          "why": "筛掉 sid≠33 的行。读 SST 的 sid 与内部行号并执行 sid=33，索引叶将这些合格行号装成位图。",
+          "oldParams": "sid = 33，位图提供给索引词叶",
+          "newParams": "sid = 33，本 SST 所属文件组",
+          "oldOutput": "合格的键值与行号，交由索引叶建立位图",
+          "newOutput": "同样只准许合格行参与索引匹配",
+          "refs": [
+            "wh_oldpre",
+            "wh_newsplit",
+            "wh_newpre",
+            "wh_util"
+          ]
+        },
+        "whflat": {
+          "name": "Flat 全文匹配 · 打分前的普通条件",
+          "change": "基线中每个词的 FlatMatchQueryExec 直接接 ScanExec。PR1 的单个 FlatQueryExec 在扫描原有的普通 FilterExec 之后计算整棵 OR。",
+          "why": "普通条件可能只有一部分能在源上完整执行。把原有检查保留下来，Flat 完成查询后可直接交出命中行。",
+          "oldParams": "每个词分别执行，输入为扫描批次",
+          "newParams": "一次评估两个词，输入为通过扫描过滤的批次",
+          "oldOutput": "各词独立的命中地址与分数",
+          "newOutput": "命中行的原批次列和 score()",
+          "refs": [
+            "wh_oldflat",
+            "wh_flatwrap",
+            "wh_transfer"
+          ]
+        },
+        "whflatfilter": {
+          "name": "FilterExec · 在 Flat 打分前检查普通 WHERE",
+          "change": "基线 plan_flat_match_query 从物理孩子取出 ScanExec 后直接 with_ranges，原来包在扫描上的 FilterExec 没有接回来。PR1 保留该 FilterExec 的配置，只把输入换成筛出的 Flat 范围。",
+          "why": "本例的内存来源不能让规划器认定原过滤器完全冗余。索引分支绕过 ScanExec，所以它从逻辑 scan.filters 和上方 Filter 取条件并独立安排检查。",
+          "oldParams": "该位置没有物理 FilterExec，scan 仍可执行自身支持的下推条件",
+          "newParams": "此例假设原物理过滤器为 sid=33 AND note='sample'",
+          "oldOutput": "旧路径靠扫描能执行的条件和后面的公共 note 复核",
+          "newOutput": "普通条件成立的 sid、note、body 行，交给 FlatQueryExec",
+          "refs": [
+            "wh_oldflat",
+            "wh_flatwrap",
+            "wh_newctx",
+            "wh_flatprune"
+          ]
+        },
+        "whscan": {
+          "name": "ScanExec · 读取 Flat 范围",
+          "change": "旧版为每个词读取同一个内存范围。PR1 读取一次，保留输出、全文和普通过滤三类所需列。",
+          "why": "这里输入的内存范围与 SST 不重叠。扫描可以执行自己的下推条件，计划上需要保留的物理 Filter 再检查它的谓词。",
+          "oldParams": "每词 with_ranges，包含正文和定位列",
+          "newParams": "Flat 范围，至少读 sid、note、body",
+          "oldOutput": "每词一条供匹配和定位的批次流",
+          "newOutput": "一条供普通 Filter 和全文匹配的投影批次流",
+          "refs": [
+            "wh_oldflat",
+            "wh_read",
+            "wh_flatwrap"
+          ]
+        },
+        "whproject": {
+          "name": "ProjectionExec · 对齐 Flat 分支",
+          "change": "PR1 从 Flat 匹配的批次中按分支需要保留 sid、note、score()，可丢掉搜索用的 body。",
+          "why": "在本例假设的原始投影下，fts_output_projection 为兼容旧后端保留了复核列 note。SQL 最终仍只输出 sid。",
+          "oldParams": "基线通过公共回表形成中间列",
+          "newParams": "投影到本例的 FTS 输出列和分数",
+          "oldOutput": "基线无此对齐节点",
+          "newOutput": "sid、note、score()",
+          "refs": [
+            "wh_oldpayload",
+            "wh_out",
+            "wh_transfer"
+          ]
+        }
+      },
+      "sql": "SELECT sid FROM sx1\nWHERE QUERY('body:quartz OR body:cobalt')\n  AND sid = 33 AND note = 'sample'\nORDER BY SCORE() DESC LIMIT 1;"
+    }
+  ],
+  "sources": {
+    "logic-old-context": {
+      "label": "基线 · rewrite_fts_udf.rs · derive_child_context",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/sql/src/optimizer/rewrite_fts_udf.rs#L266"
+    },
+    "logic-new-context": {
+      "label": "PR1 · rewrite_fts_udf.rs · derive_child_context",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/src/optimizer/rewrite_fts_udf.rs#L324"
+    },
+    "logic-walk": {
+      "label": "PR1 · rewrite_fts_udf.rs · rewrite_plan",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/src/optimizer/rewrite_fts_udf.rs#L67"
+    },
+    "logic-old-limit": {
+      "label": "基线 · rewrite_fts_udf.rs · rewrite_filter",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/sql/src/optimizer/rewrite_fts_udf.rs#L149"
+    },
+    "logic-new-limit": {
+      "label": "PR1 · rewrite_fts_udf.rs · rewrite_filter",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/src/optimizer/rewrite_fts_udf.rs#L169"
+    },
+    "logic-output": {
+      "label": "PR1 · rewrite_fts_udf.rs · fts_output_projection",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/src/optimizer/rewrite_fts_udf.rs#L254"
+    },
+    "logic-old-scan": {
+      "label": "基线 · rewrite_fts_udf.rs · rewrite_filter",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/sql/src/optimizer/rewrite_fts_udf.rs#L179"
+    },
+    "logic-node": {
+      "label": "PR1 · fts_extension.rs · FtsMatchNode::try_from_scan",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/query/src/extension_plan/fts_extension.rs#L25"
+    },
+    "logic-scan": {
+      "label": "PR1 · fts_extension.rs · FtsMatchNode::scan_projection",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/query/src/extension_plan/fts_extension.rs#L83"
+    },
+    "logic-test-limit": {
+      "label": "PR1 · rewrite_fts_udf.rs · fts_limit_requires_score_to_determine_the_entire_order",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/src/optimizer/rewrite_fts_udf.rs#L491"
+    },
+    "logic-test-cols": {
+      "label": "PR1 · rewrite_fts_udf.rs · fts_output_excludes_columns_used_only_to_filter_the_scan",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/src/optimizer/rewrite_fts_udf.rs#L549"
+    },
+    "ss_base_rw": {
+      "label": "rewrite_fts_udf.rs · 基线 · rewrite_filter",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/sql/src/optimizer/rewrite_fts_udf.rs#L149"
+    },
+    "ss_pr_rw": {
+      "label": "rewrite_fts_udf.rs · PR1 · rewrite_filter",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/src/optimizer/rewrite_fts_udf.rs#L172"
+    },
+    "ss_base_bool": {
+      "label": "fts.rs · 基线 · plan_boolean_query",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/index_scanner/fts.rs#L541"
+    },
+    "ss_pr_bool": {
+      "label": "fts.rs · PR1 · plan_boolean_query",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L499"
+    },
+    "ss_agg": {
+      "label": "boolean_query_exec.rs · BooleanQueryExec · 按行合分并取 K",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/fts/boolean_query_exec.rs#L206"
+    },
+    "ss_test": {
+      "label": "fts.rs · 回归测试 · 三条查询的预期首行",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/tests/fts.rs#L102"
+    },
+    "ss_old_lookup": {
+      "label": "fts.rs · 基线 · build_post_lookup_plan",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/index_scanner/fts.rs#L618"
+    },
+    "ss_new_lookup": {
+      "label": "fts.rs · PR1 · plan_indexed_branch",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L324"
+    },
+    "ss_old_match": {
+      "label": "fts.rs · 基线 · plan_match_query",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/index_scanner/fts.rs#L193"
+    },
+    "ss_new_match": {
+      "label": "fts.rs · PR1 · plan_index_query",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L374"
+    },
+    "ss_hits": {
+      "label": "mod.rs · 索引叶子的输出 schema",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/fts/mod.rs#L51"
+    },
+    "ss_sort": {
+      "label": "fts.rs · PR1 · make_sort_plan",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L746"
+    },
+    "ss_children": {
+      "label": "boolean_query_exec.rs · BooleanQueryExec · 物理输入",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/fts/boolean_query_exec.rs#L98"
+    },
+    "ss_empty": {
+      "label": "fts.rs · PR1 · 构造空的排除子句输入",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L551"
+    },
+    "ss_base_execute": {
+      "label": "match_query_exec.rs · 基线 · MatchQueryExec::execute",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/fts/match_query_exec.rs#L173"
+    },
+    "mx_oldterm": {
+      "label": "fts.rs · 基线 · FullTextScanner::plan_match_query",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/index_scanner/fts.rs#L174"
+    },
+    "mx_oldbranch": {
+      "label": "fts.rs · 基线 · 每个词合并两种来源",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/index_scanner/fts.rs#L241"
+    },
+    "mx_oldlimit": {
+      "label": "fts.rs · 基线 · plan_boolean_query 传递 limit",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/index_scanner/fts.rs#L541"
+    },
+    "mx_oldlookup": {
+      "label": "fts.rs · 基线 · build_post_lookup_plan",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/index_scanner/fts.rs#L618"
+    },
+    "mx_oldflat": {
+      "label": "match_query_exec.rs · 基线 · FlatMatchQueryExec::execute",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/fts/match_query_exec.rs#L435"
+    },
+    "mx_newsplit": {
+      "label": "fts.rs · PR1 · FtsRanges::split",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L659"
+    },
+    "mx_newplan": {
+      "label": "fts.rs · PR1 · FullTextScanner::plan 组装两个分支",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L209"
+    },
+    "mx_newlookup": {
+      "label": "fts.rs · PR1 · FullTextScanner::plan_indexed_branch",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L273"
+    },
+    "mx_newbool": {
+      "label": "fts.rs · PR1 · FullTextScanner::plan_boolean_query",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L491"
+    },
+    "mx_newterms": {
+      "label": "fts.rs · PR1 · FullTextScanner::plan_index_query",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L360"
+    },
+    "mx_newflat": {
+      "label": "flat_query_exec.rs · PR1 · FlatQueryEvaluator::filter_batch",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/fts/flat_query_exec.rs#L176"
+    },
+    "mx_newproject": {
+      "label": "fts.rs · PR1 · project_columns",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L793"
+    },
+    "mx_rewrite": {
+      "label": "rewrite_fts_udf.rs · PR1 · rewrite_filter 判断下推条件",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/src/optimizer/rewrite_fts_udf.rs#L169"
+    },
+    "mx_newoutput": {
+      "label": "fts_extension.rs · PR1 · FtsMatchNode::scan_projection",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/query/src/extension_plan/fts_extension.rs#L83"
+    },
+    "mx_sum": {
+      "label": "boolean_query_exec.rs · PR1 · BooleanQueryExec 按行累加",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/fts/boolean_query_exec.rs#L206"
+    },
+    "mx_mixed_test": {
+      "label": "fts.rs · PR1 · 混合快照测试的分支断言",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/tests/fts.rs#L264"
+    },
+    "mx_scan_oldranges": {
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/index_scanner/fts.rs#L326",
+      "label": "fts.rs · 基线 · plan_flat_match_query / with_ranges"
+    },
+    "mx_scan_oldaddr": {
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/partition_scanner.rs#L235",
+      "label": "partition_scanner.rs · 基线 · PartitionScanner::scan 追加寻址列"
+    },
+    "mx_scan_collect": {
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L589",
+      "label": "fts.rs · PR1 · collect_required_indexes"
+    },
+    "mx_scan_keep": {
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/scan_exec.rs#L244",
+      "label": "scan_exec.rs · PR1 · ScanExec::filter_ranges"
+    },
+    "mx_scan_sources": {
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L684",
+      "label": "fts.rs · PR1 · indexed_sst_for_range"
+    },
+    "mx_scan_merge": {
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/range.rs#L87",
+      "label": "range.rs · 两版已有 · Range::to_stream / MergeReader"
+    },
+    "mx_scan_filter": {
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L209",
+      "label": "fts.rs · PR1 · FullTextScanner::plan 复用扫描过滤器"
+    },
+    "phys_planner": {
+      "label": "PR1 · fts_planner.rs · FtsPlanner::plan_extension",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/fts_planner.rs#L32"
+    },
+    "identity": {
+      "label": "boolean_query_exec.rs · BooleanQueryExec · DocumentKey",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/fts/boolean_query_exec.rs#L40"
+    },
+    "logic-old-ctor": {
+      "label": "基线 · fts_extension.rs · FtsMatchNode::try_new",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/query/src/extension_plan/fts_extension.rs#L25"
+    },
+    "logic-old-caller": {
+      "label": "基线 · rewrite_fts_udf.rs · rewrite_filter 调用 try_new",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/sql/src/optimizer/rewrite_fts_udf.rs#L215"
+    },
+    "logic-new-caller": {
+      "label": "PR1 · rewrite_fts_udf.rs · rewrite_filter 构造 output_scan",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/src/optimizer/rewrite_fts_udf.rs#L193"
+    },
+    "logic-new-child": {
+      "label": "PR1 · fts_extension.rs · FtsMatchNode::scan_input",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/query/src/extension_plan/fts_extension.rs#L121"
+    },
+    "logic-top-collector": {
+      "label": "PR1 · match_query_exec.rs · query_index_files 按分数保留候选",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/fts/match_query_exec.rs#L253"
+    },
+    "logic-count-extra": {
+      "label": "PR1 · rewrite_fts_udf.rs · fts_output_keeps_columns_for_legacy_post_lookup_filters",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/src/optimizer/rewrite_fts_udf.rs#L648"
+    },
+    "logic-unknown": {
+      "label": "PR1 · rewrite_fts_udf.rs · derive_child_context 放弃推断的条件",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/src/optimizer/rewrite_fts_udf.rs#L359"
+    },
+    "fv_execute": {
+      "label": "scan_exec.rs · ScanExec::execute 拉取每个范围",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/scan_exec.rs#L625"
+    },
+    "fv_merge": {
+      "label": "range.rs · 多来源创建 MergeReader",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/range.rs#L124"
+    },
+    "fv_mem": {
+      "label": "source.rs · MemSource::to_stream",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/source.rs#L249"
+    },
+    "fv_file": {
+      "label": "source.rs · FileSource 构造 Parquet 扫描",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/source.rs#L500"
+    },
+    "fv_override": {
+      "label": "回归测试 · 同一主键写入新正文",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/tests/fts.rs#L299"
+    },
+    "fv_hits": {
+      "label": "回归测试 · 已建索引、待建索引、内存均有命中",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/tests/fts.rs#L235"
+    },
+    "fv_oldscore": {
+      "label": "基线 index.rs · 单个 Match 过滤自己的批次",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/index/src/inverted/index.rs#L152"
+    },
+    "fv_leaf": {
+      "label": "PR1 index.rs · FlatLeafScorer::scores",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/index/src/inverted/index.rs#L206"
+    },
+    "fv_eval": {
+      "label": "PR1 flat_query_exec.rs · FlatQueryEvaluator::scores",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/fts/flat_query_exec.rs#L184"
+    },
+    "fv_exec": {
+      "label": "PR1 flat_query_exec.rs · FlatQueryExec::execute",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/fts/flat_query_exec.rs#L104"
+    },
+    "fv_origtest": {
+      "label": "回归测试 · FLUSH 和 REFRESH INDEX",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/tests/fts.rs#L182"
+    },
+    "wh_oldpost": {
+      "label": "基线 · fts.rs · scan 的公共 Filter 与排序",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/index_scanner/fts.rs#L135"
+    },
+    "wh_oldsplit": {
+      "label": "基线 · fts.rs · create_filter_expr",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/index_scanner/fts.rs#L673"
+    },
+    "wh_newsplit": {
+      "label": "PR1 · fts.rs · IndexedFilterPlan::new",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L713"
+    },
+    "wh_payload": {
+      "label": "PR1 · fts.rs · plan_indexed_branch 的回表列",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L317"
+    },
+    "wh_oldpayload": {
+      "label": "基线 · fts.rs · build_post_lookup_plan",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/index_scanner/fts.rs#L637"
+    },
+    "wh_newfilter": {
+      "label": "PR1 · fts.rs · plan_indexed_branch 的回表后过滤",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L346"
+    },
+    "wh_flatwrap": {
+      "label": "PR1 · fts.rs · plan 保留物理 FilterExec",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L209"
+    },
+    "wh_oldflat": {
+      "label": "基线 · fts.rs · plan_flat_match_query 取出 ScanExec",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/index_scanner/fts.rs#L325"
+    },
+    "wh_newctx": {
+      "label": "PR1 · fts_planner.rs · indexed_predicates",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/fts_planner.rs#L122"
+    },
+    "wh_flatprune": {
+      "label": "PR1 · remove_redundant_filter.rs · RemoveRedundantFilter",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/physical_optimizer/remove_redundant_filter.rs#L96"
+    },
+    "wh_oldbool": {
+      "label": "基线 · fts.rs · plan_boolean_query 收集 should",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/index_scanner/fts.rs#L549"
+    },
+    "wh_newbool": {
+      "label": "PR1 · fts.rs · plan_boolean_query",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L499"
+    },
+    "wh_oldboth": {
+      "label": "基线 · fts.rs · plan_match_query 合并两个来源",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/index_scanner/fts.rs#L240"
+    },
+    "wh_newboth": {
+      "label": "PR1 · fts.rs · plan 合并两个来源",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L218"
+    },
+    "wh_oldpre": {
+      "label": "基线 · fts.rs · build_prefilter_source",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/index_scanner/fts.rs#L338"
+    },
+    "wh_newpre": {
+      "label": "PR1 · fts.rs · plan_indexed_branch 的预过滤",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L284"
+    },
+    "wh_util": {
+      "label": "PR1 · util.rs · build_prefilter_plan 生成精确输入",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/util.rs#L63"
+    },
+    "wh_oldlim": {
+      "label": "基线 · fts.rs · scan 清空内部 limit",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/index_scanner/fts.rs#L109"
+    },
+    "wh_newlim": {
+      "label": "PR1 · fts.rs · plan_indexed_branch 清空内部 limit",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L309"
+    },
+    "wh_limsort": {
+      "label": "PR1 · fts.rs · make_sort_plan",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L750"
+    },
+    "wh_newlogical": {
+      "label": "PR1 · rewrite_fts_udf.rs · rewrite_filter 抽出全文条件",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/src/optimizer/rewrite_fts_udf.rs#L187"
+    },
+    "wh_out": {
+      "label": "PR1 · rewrite_fts_udf.rs · fts_output_projection 保留复核列",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/src/optimizer/rewrite_fts_udf.rs#L275"
+    },
+    "wh_oldout": {
+      "label": "基线 · rewrite_fts_udf.rs · rewrite_filter 保留原扫描投影",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/sql/src/optimizer/rewrite_fts_udf.rs#L159"
+    },
+    "wh_newkey": {
+      "label": "PR1 · expr.rs · split_fts_filter",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/query/src/df_util/expr.rs#L13"
+    },
+    "wh_assert": {
+      "label": "PR1 · fts.rs · 两条分支上的 FilterExec",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/tests/fts.rs#L264"
+    },
+    "wh_testdata": {
+      "label": "PR1 · fts.rs · 用于本例的三行数据",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/tests/fts.rs#L176"
+    },
+    "wh_read": {
+      "label": "PR1 · fts_extension.rs · scan_projection 补入表列",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/query/src/extension_plan/fts_extension.rs#L99"
+    },
+    "wh_transfer": {
+      "label": "PR1 · fts.rs · plan 投影 Flat 分支的输出",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L214"
+    },
+    "wh_leafnew": {
+      "label": "PR1 · fts.rs · plan_index_query 的 Match 叶",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L377"
+    },
+    "wh_leafold": {
+      "label": "基线 · fts.rs · plan_match_query 的 Match 叶",
+      "url": "https://github.com/amorynan/datalayers/blob/90e2bf40f8077ce447d86e4b97e3990e14d743b6/src/ts_engine/src/scan/index_scanner/fts.rs#L193"
+    },
+    "v2-refresh": {
+      "label": "sql/tests/fts.rs · FLUSH 后发布 idx_body",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/sql/tests/fts.rs#L182"
+    },
+    "v2-range": {
+      "label": "fts.rs · indexed_sst_for_range",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L684"
+    },
+    "v2-has": {
+      "label": "sst_handle.rs · has_index_file",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/sst/sst_handle.rs#L85"
+    },
+    "v2-dispatch": {
+      "label": "fts.rs · FullTextScanner::plan_index_query",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/scan/index_scanner/fts.rs#L360"
+    },
+    "v2-empty": {
+      "label": "empty_exec.rs · FtsEmptyExec::execute",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/fts/empty_exec.rs#L70"
+    },
+    "v2-exclude": {
+      "label": "boolean_query_exec.rs · 读取排除集合",
+      "url": "https://github.com/amorynan/datalayers/blob/bca960b3a280caa2587a9cd9f1471c428a4c56d9/src/ts_engine/src/fts/boolean_query_exec.rs#L155"
+    }
+  }
+};
+    const select = selector => root.querySelector(selector);
+    const modeGroup = select(".p-modes");
+    const detail = document.createElement("section");
+    detail.className = "p-details";
+    detail.id = "fts-pr1-node-details";
+    detail.setAttribute("aria-label", "节点改动明细");
+    const buttons = [];
+    let view, nodeId, activeButton;
+    function element(tag, text, className) {
+      const item = document.createElement(tag);
+      if (className) item.className = className;
+      if (text !== undefined) item.textContent = text;
+      return item;
+    }
+    function listRow(list, term, text) {
+      const row = element("div");
+      row.append(element("dt", term), element("dd", text));
+      list.append(row);
+    }
+    function showDetail() {
+      const entry = view.details[nodeId];
+      detail.replaceChildren(element("h4", entry.name));
+      const related = buttons.some(b => b.dataset.peer === "true");
+      const locations = new Set(buttons.filter(b => b.dataset.node === nodeId).map(b => b.closest("[data-tree]").dataset.tree));
+      if (related || locations.size === 1) {
+        const location = locations.has("old") ? "仅见于基线" : "PR1 新增";
+        detail.append(element("p", related ? "虚线标出另一版中承接此职责的节点。" : location, "p-node-param"));
+      }
+      const summary = element("dl", undefined, "p-detail-list");
+      listRow(summary, "改动", entry.change);
+      listRow(summary, "为什么", entry.why);
+      detail.append(summary);
+      const table = element("table", undefined, "p-compare");
+      table.setAttribute("aria-label", "所选节点的参数和输出");
+      const head = table.createTHead().insertRow();
+      for (const title of ["", "PR1 之前", "PR1 最终版"]) {
+        const th = element("th", title);
+        th.scope = "col";
+        head.append(th);
+      }
+      const body = table.createTBody();
+      for (const [name, a, b] of [["参数", entry.oldParams, entry.newParams], ["输出", entry.oldOutput, entry.newOutput]]) {
+        const row = body.insertRow();
+        const th = element("th", name);
+        th.scope = "row";
+        row.append(th, element("td", a), element("td", b));
+      }
+      detail.append(table);
+      if (entry.examples?.length) {
+        const group = element("section", undefined, "p-examples");
+        for (const [label, body] of entry.examples) {
+          const example = element("details");
+          example.append(element("summary", label), element("p", body));
+          group.append(example);
+        }
+        detail.append(group);
+      }
+      const targets = {
+        fts: [["physical", "single-boolean", "看 SST 中的 Boolean 合分"], ["mixed", "mxsourceunion", "看 FtsPlanner 展开的混合分支"]],
+        table: [["mixed", "mxscan", "看 Flat 实际读取哪些列"]],
+        "single-boolean": [["logical", "fts", "追溯 FtsMatchNode 的 limit"]],
+        mxsourceunion: [["logical", "fts", "回看 FtsPlanner 的逻辑输入"]],
+        mxscan: [["logical", "table", "回看 TableScan 的投影"], ["where", "whflatfilter", "加入普通 WHERE 看 Flat 怎样过滤"]],
+        mxflatroot: [["where", "whflatfilter", "查看全文匹配之前的普通过滤"]],
+        "single-lookup": [["where", "whpost", "看回表后的 WHERE 复核"]],
+        whpost: [["where", "whflatfilter", "对照 Flat 的普通过滤"]],
+        whflatfilter: [["where", "whpost", "对照索引命中后的复核"]]
+      };
+      if (targets[nodeId]) {
+        const nav = element("div", undefined, "p-jumps");
+        for (const [viewId, targetId, label] of targets[nodeId]) {
+          const jump = element("button", label + " ↗", "p-jump cursor-interaction");
+          jump.type = "button";
+          jump.addEventListener("click", () => {
+            const target = data.views.find(candidate => candidate.id === viewId);
+            draw(target, targetId);
+            activeButton.focus();
+            select(".p-status").textContent = target.label + "，已选择 " + target.details[targetId].name;
+            save();
+          });
+          nav.append(jump);
+        }
+        detail.append(nav);
+      }
+      if (entry.refs.length) {
+        const links = element("dl", undefined, "p-detail-list");
+        links.append(element("dt", "对应代码"));
+        const items = element("dd", undefined, "p-refs");
+        for (const ref of entry.refs) {
+          const source = data.sources[ref];
+          const a = element("a", source.label);
+          a.href = source.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          items.append(a);
+        }
+        links.append(items);
+        detail.append(links);
+      }
+    }
+    function positionDetail() {
+      if (!activeButton) return;
+      const inline = root.clientWidth < 910;
+      detail.classList.toggle("p-inline-detail", inline);
+      if (inline) {
+        if (activeButton.nextElementSibling !== detail) activeButton.after(detail);
+        const side = activeButton.closest(".p-side").getBoundingClientRect();
+        const offset = activeButton.getBoundingClientRect().left - side.left;
+        detail.style.marginInlineStart = -offset + "px";
+        detail.style.width = side.width + "px";
+      } else if (detail.parentNode !== select(".p-dock")) {
+        detail.style.removeProperty("margin-inline-start");
+        detail.style.removeProperty("width");
+        select(".p-dock").append(detail);
+      }
+    }
+    function choose(id, button, announce) {
+      nodeId = id;
+      activeButton = button || buttons.find(b => b.dataset.node === id);
+      const peers = new Set();
+      for (const [after, before] of Object.entries(view.peers || {})) {
+        if (id === after) before.forEach(other => peers.add(other));
+        if (before.includes(id)) peers.add(after);
+      }
+      for (const b of buttons) {
+        b.setAttribute("aria-pressed", String(b.dataset.node === id));
+        b.dataset.peer = String(peers.has(b.dataset.node));
+      }
+      showDetail();
+      positionDetail();
+      if (announce) {
+        select(".p-status").textContent = view.label + "，已选择 " + view.details[id].name;
+        save();
+      }
+    }
+    function addNode(parent, item) {
+      const li = element("li");
+      const b = element("button", undefined, "p-node cursor-interaction");
+      b.type = "button";
+      b.dataset.node = item.id;
+      b.setAttribute("aria-controls", detail.id);
+      b.append(element("span", item.title, "p-node-name"));
+      if (item.params) b.append(element("span", item.params, "p-node-param"));
+      buttons.push(b);
+      b.addEventListener("click", () => choose(item.id, b, true));
+      li.append(b);
+      if (item.children && item.children.length) {
+        const children = element("ul");
+        item.children.forEach(child => addNode(children, child));
+        li.append(children);
+      }
+      parent.append(li);
+    }
+    function draw(v, selected) {
+      view = v;
+      buttons.length = 0;
+      for (const b of modeGroup.children) b.setAttribute("aria-pressed", String(b.dataset.mode === v.id));
+      select(".p-caption").textContent = v.caption;
+      select(".p-sql code").textContent = v.sql;
+      for (const side of ["old", "next"]) {
+        const tree = select('[data-tree="' + side + '"]');
+        tree.replaceChildren();
+        v[side].forEach(item => addNode(tree, item));
+      }
+      choose(v.details[selected] && buttons.some(b => b.dataset.node === selected) ? selected : v.initial);
+    }
+    function save() {
+      if (typeof window.openai?.setWidgetState !== "function") return;
+      Promise.resolve(window.openai.setWidgetState({modelContent:{planView:view.id,planNode:nodeId}})).catch(() => {});
+    }
+    function restore(state) {
+      const saved = state?.modelContent;
+      const target = data.views.find(v => v.id === saved?.planView) || data.views[0];
+      const requested = saved?.planNode;
+      if (view === target && nodeId === (target.details[requested] ? requested : target.initial)) return;
+      draw(target, requested);
+    }
+    for (const v of data.views) {
+      const b = element("button", v.label, "p-mode cursor-interaction");
+      b.type = "button";
+      b.dataset.mode = v.id;
+      b.addEventListener("click", () => { draw(v, v.initial); save(); });
+      modeGroup.append(b);
+    }
+    restore(window.openai?.widgetState);
+    window.addEventListener("openai:set_globals", e => {
+      const state = e.detail?.globals?.widgetState;
+      if (state !== undefined) restore(state);
+    });
+    if (typeof ResizeObserver === "function") new ResizeObserver(positionDetail).observe(root);
+    else window.addEventListener("resize", positionDetail);
+  })();
+  </script>
+</section>
+</body></html>
